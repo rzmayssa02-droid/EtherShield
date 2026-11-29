@@ -1,38 +1,35 @@
+pragma solidity ^0.8.20;
 
- pragma solidity ^0.8.20;
+import "forge-std/Test.sol";
+import "../src/VulnerableAccessControl.sol";
 
- import "forge-std/Test.sol";
- import "../src/VulnerableAccessControl.sol";
+contract VulnerableAccessControlTest is Test {
+    VulnerableAccessControl vault;
 
- contract VulnerableAccessControlTest is Test {
+    address admin = address(0x1);
+    address attacker = address(0x2);
 
-     VulnerableAccessControl vault;
+    function setUp() public {
+        vm.prank(admin);
+        vault = new VulnerableAccessControl();
+    }
 
-     address admin = address(0x1);
-     address attacker = address(0x2);
+    function test_UnauthorizedOwnershipTakeover() public {
+        // Verify the original administrator
+        assertEq(vault.owner(), admin);
 
-     function setUp() public {
-         vm.prank(admin);
-         vault = new VulnerableAccessControl();
-     }
+        // An unauthorized attacker changes the owner
+        vm.prank(attacker);
+        vault.changeOwner(attacker);
 
-     function test_UnauthorizedOwnershipTakeover() public {
+        // The attacker becomes the new owner
+        assertEq(vault.owner(), attacker);
 
-         // Verify the original administrator
-         assertEq(vault.owner(), admin);
+        // The attacker can now modify a critical parameter
+        vm.prank(attacker);
+        vault.setWithdrawalFee(1000);
 
-         // An unauthorized attacker changes the owner
-         vm.prank(attacker);
-         vault.changeOwner(attacker);
-
-         // The attacker becomes the new owner
-         assertEq(vault.owner(), attacker);
-
-         // The attacker can now modify a critical parameter
-         vm.prank(attacker);
-         vault.setWithdrawalFee(1000);
-
-         // Verify the unauthorized modification
-         assertEq(vault.withdrawalFeeBps(), 1000);
-     }
- }
+        // Verify the unauthorized modification
+        assertEq(vault.withdrawalFeeBps(), 1000);
+    }
+}
