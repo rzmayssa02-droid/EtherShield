@@ -9,11 +9,14 @@ contract SecureSignatureReplay {
         signer = _signer;
     }
 
-    function claim(address recipient, uint256 amount, uint256 nonce, uint8 v, bytes32 r, bytes32 s) external {
+    function claim(address recipient, uint256 amount, uint256 nonce, uint256 deadline, uint8 v, bytes32 r, bytes32 s)
+        external
+    {
         require(recipient != address(0), "Invalid recipient");
         require(!usedNonces[nonce], "Nonce already used");
+        require(block.timestamp <= deadline, "Signature expired");
 
-        bytes32 message = keccak256(abi.encode(address(this), block.chainid, recipient, amount, nonce));
+        bytes32 message = keccak256(abi.encode(address(this), block.chainid, recipient, amount, nonce, deadline));
 
         bytes32 ethSignedMessage = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", message));
 

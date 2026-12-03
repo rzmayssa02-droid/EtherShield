@@ -1,0 +1,25 @@
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/mayssa/projects/EtherShield)
+'forge config --json' running
+'forge build --build-info --deny never src/SecureSignatureReplay.sol' running (wd: /home/mayssa/projects/EtherShield)
+INFO:Detectors:
+Detector: timestamp
+SecureSignatureReplay.claim(address,uint256,uint256,uint256,uint8,bytes32,bytes32) (src/SecureSignatureReplay.sol#12-30) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp <= deadline,Signature expired) (src/SecureSignatureReplay.sol#17)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: solc-version
+Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.20 (src/SecureSignatureReplay.sol#1)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in SecureSignatureReplay.claim(address,uint256,uint256,uint256,uint8,bytes32,bytes32) (src/SecureSignatureReplay.sol#12-30):
+	- (success,None) = address(recipient).call{value: amount}() (src/SecureSignatureReplay.sol#28)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:src/SecureSignatureReplay.sol analyzed (1 contracts with 102 detectors), 3 result(s) found
