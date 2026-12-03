@@ -1,0 +1,33 @@
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/mayssa/projects/EtherShield)
+'forge config --json' running
+'forge build --build-info --deny never src/VulnerableDoS.sol' running (wd: /home/mayssa/projects/EtherShield)
+INFO:Detectors:
+Detector: arbitrary-send-eth
+VulnerableDoS.distribute() (src/VulnerableDoS.sol#14-26) sends eth to arbitrary user
+	Dangerous calls:
+	- (success,None) = recipients[i].call{value: 1000000000000000000}() (src/VulnerableDoS.sol#23)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: calls-loop
+VulnerableDoS.distribute() (src/VulnerableDoS.sol#14-26) has external calls inside a loop: (success,None) = recipients[i].call{value: 1000000000000000000}() (src/VulnerableDoS.sol#23)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation/#calls-inside-a-loop
+INFO:Detectors:
+Detector: solc-version
+Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.20 (src/VulnerableDoS.sol#1)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in VulnerableDoS.distribute() (src/VulnerableDoS.sol#14-26):
+	- (success,None) = recipients[i].call{value: 1000000000000000000}() (src/VulnerableDoS.sol#23)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: cache-array-length
+Loop condition i < recipients.length (src/VulnerableDoS.sol#22) should use cached array length instead of referencing `length` member of the storage array.
+ Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cache-array-length
+INFO:Slither:src/VulnerableDoS.sol analyzed (1 contracts with 102 detectors), 5 result(s) found

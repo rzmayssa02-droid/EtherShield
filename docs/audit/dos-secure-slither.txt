@@ -1,0 +1,23 @@
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/mayssa/projects/EtherShield)
+'forge config --json' running
+'forge build --build-info --deny never src/SecureDoS.sol' running (wd: /home/mayssa/projects/EtherShield)
+INFO:Detectors:
+Detector: solc-version
+Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.20 (src/SecureDoS.sol#1)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in SecureDoS.withdraw() (src/SecureDoS.sol#28-36):
+	- (success,None) = address(msg.sender).call{value: amount}() (src/SecureDoS.sol#34)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: cache-array-length
+Loop condition i < recipients.length (src/SecureDoS.sol#23) should use cached array length instead of referencing `length` member of the storage array.
+ Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cache-array-length
+INFO:Slither:src/SecureDoS.sol analyzed (1 contracts with 102 detectors), 3 result(s) found
