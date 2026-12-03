@@ -1,0 +1,28 @@
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/mayssa/projects/EtherShield-Ahmed)
+'forge config --json' running
+'forge build --build-info --deny never src/SecureFrontRunning.sol' running (wd: /home/mayssa/projects/EtherShield-Ahmed)
+INFO:Detectors:
+Detector: timestamp
+SecureFrontRunning.commitAnswer(bytes32) (src/SecureFrontRunning.sol#18-24) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp < commitDeadline,Commit phase ended) (src/SecureFrontRunning.sol#19)
+SecureFrontRunning.revealAnswer(string,bytes32) (src/SecureFrontRunning.sol#26-39) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp >= commitDeadline,Reveal not started) (src/SecureFrontRunning.sol#27)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: solc-version
+Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.20 (src/SecureFrontRunning.sol#1)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in SecureFrontRunning.revealAnswer(string,bytes32) (src/SecureFrontRunning.sol#26-39):
+	- (success,None) = address(msg.sender).call{value: address(this).balance}() (src/SecureFrontRunning.sol#37)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:src/SecureFrontRunning.sol analyzed (1 contracts with 102 detectors), 4 result(s) found

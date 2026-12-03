@@ -1,0 +1,25 @@
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/mayssa/projects/EtherShield-Ahmed)
+'forge config --json' running
+'forge build --build-info --deny never src/VulnerableFrontRunning.sol' running (wd: /home/mayssa/projects/EtherShield-Ahmed)
+INFO:Detectors:
+Detector: arbitrary-send-eth
+VulnerableFrontRunning.submitAnswer(string) (src/VulnerableFrontRunning.sol#12-20) sends eth to arbitrary user
+	Dangerous calls:
+	- (success,None) = address(msg.sender).call{value: address(this).balance}() (src/VulnerableFrontRunning.sol#18)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: solc-version
+Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.20 (src/VulnerableFrontRunning.sol#1)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in VulnerableFrontRunning.submitAnswer(string) (src/VulnerableFrontRunning.sol#12-20):
+	- (success,None) = address(msg.sender).call{value: address(this).balance}() (src/VulnerableFrontRunning.sol#18)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:src/VulnerableFrontRunning.sol analyzed (1 contracts with 102 detectors), 3 result(s) found
