@@ -58,9 +58,11 @@ contract SecureSignatureReplayTest is Test {
         uint256 deadline = block.timestamp + 1 days;
 
         (uint8 v1, bytes32 r1, bytes32 s1) = signClaim(1 ether, 1, deadline);
+
         vault.claim(recipient, 1 ether, 1, deadline, v1, r1, s1);
 
         (uint8 v2, bytes32 r2, bytes32 s2) = signClaim(1 ether, 2, deadline);
+
         vault.claim(recipient, 1 ether, 2, deadline, v2, r2, s2);
 
         assertEq(recipient.balance, 2 ether);
@@ -100,5 +102,30 @@ contract SecureSignatureReplayTest is Test {
         vault.claim(recipient, 1 ether, 1, deadline + 1 days, v, r, s);
 
         assertFalse(vault.usedNonces(1));
+    }
+
+    function test_MalleableSignatureRejected() public {
+        uint256 deadline = block.timestamp + 1 days;
+        uint256 nonce = 7;
+
+        (uint8 v, bytes32 r, bytes32 s) = signClaim(1 ether, nonce, deadline);
+
+        uint256 curveOrder = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141;
+
+        bytes32 highS = bytes32(curveOrder - uint256(s));
+        uint8 flippedV = v == 27 ? 28 : 27;
+
+        vm.expectRevert("Invalid signature");
+        vault.claim(recipient, 1 ether, nonce, deadline, flippedV, r, highS);
+
+        assertFalse(vault.usedNonces(nonce));
+        assertEq(address(vault).balance, 5 ether);
+
+        // Verify that the original valid signature still works.
+        vault.claim(recipient, 1 ether, nonce, deadline, v, r, s);
+
+        assertTrue(vault.usedNonces(nonce));
+        assertEq(recipient.balance, 1 ether);
+        assertEq(address(vault).balance, 4 ether);
     }
 }
