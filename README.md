@@ -1,260 +1,145 @@
-# EtherShield: Project Overview & Task Breakdown
+# EtherShield
+
+**Ethereum Smart Contract Security & Exploitation Lab**
+
+Blockchain & Cybersecurity Project
 
 ## 1. Project Overview
 
-**EtherShield** is a blockchain cybersecurity project focused on smart contract vulnerabilities in Ethereum.
+EtherShield is an educational cybersecurity project focused on identifying, exploiting and fixing vulnerabilities in Ethereum smart contracts.
 
-The project consists of developing vulnerable Solidity contracts, reproducing attacks in a controlled environment, and implementing fixes to prevent them.
+The project uses Solidity, Foundry and Slither to study six common smart contract vulnerabilities. For each vulnerability, we developed an intentionally vulnerable contract, reproduced the attack using Forge tests and implemented a corrected version.
 
-The experiments are performed locally using Foundry and simulated ETH.
+All experiments are performed on a local Ethereum network using test accounts and simulated ETH.
 
-### Main Objectives
+## 2. Team Members
 
-- Develop Solidity smart contracts containing security vulnerabilities.
-- Understand and reproduce common Ethereum attacks.
-- Test vulnerable contracts using Foundry.
-- Implement and validate security fixes.
-- Analyze contracts using Slither.
-- Document the attacks, results, and mitigations.
+- Mayssa Rzouga
+- Ahmed Ben Rhouma
 
----
+### Task Distribution
 
-## 2. Team Organization & Task Distribution
+| Vulnerability | Responsible Student |
+|---|---|
+| Reentrancy | Mayssa Rzouga |
+| Access Control | Ahmed Ben Rhouma |
+| tx.origin | Ahmed Ben Rhouma |
+| Signature Replay | Mayssa Rzouga |
+| Front-running / MEV | Ahmed Ben Rhouma |
+| Denial of Service | Mayssa Rzouga |
 
-The project is carried out by two students:
-
-- **Mayssa Rzouga**
-- **Ahmed Ben Rhouma**
-
-Each student is responsible for three vulnerabilities, including their implementation, testing, and documentation.
-
-| Vulnerability | Student | Status |
-|---|---|---|
-| Reentrancy | Mayssa | Completed |
-| Access Control | Ahmed | Completed |
-| tx.origin | Ahmed | Completed |
-| Signature Replay | Mayssa | Completed |
-| Front-running / MEV | Ahmed | Pending |
-| Denial of Service | Mayssa | Pending |
-
-### Development Process
-
-Each vulnerability follows the same process:
-
-**Build:** Develop a contract containing the vulnerability.
-
-**Exploit:** Write automated tests to demonstrate the attack.
-
-**Fix:** Implement a corrected version of the contract.
-
-**Verify:** Test the correction and confirm that normal operations still work.
-
-**Audit:** Analyze the contracts with Slither and review the results.
-
-**Document:** Explain the vulnerability, exploitation steps, impact, and mitigation in the final report.
-
-The project targets two attack scenarios per vulnerability. The additional scenarios will be implemented during the remaining development.
-
----
-
-## 3. Core Vulnerabilities & Attack Scenarios
-
-### 3.1 Reentrancy
-
-**Description:**
-
-Reentrancy occurs when a contract transfers ETH before updating its internal state. A malicious contract can repeatedly call the withdrawal function before the balance is updated.
-
-**Attack 1: Reentrant Withdrawal — Completed**
-
-- Create an attacker contract with a recursive callback.
-- Exploit the vulnerable withdrawal function.
-- Demonstrate repeated withdrawals.
-
-**Attack 2: Vault Drain Scenario — Planned**
-
-- Test the attack against a vault containing additional funds.
-- Analyze the impact on the remaining balance.
-
-**Mitigation:**
-
-- Apply the Checks-Effects-Interactions pattern.
-- Update balances before transferring ETH.
-- Consider ReentrancyGuard for additional protection.
-
-### 3.2 Access Control
-
-**Description:**
-
-Missing access control checks allow unauthorized users to modify critical contract settings or take ownership of a contract.
-
-**Attack 1: Unauthorized Ownership Takeover — Completed**
-
-- An attacker calls an unprotected ownership function.
-- The attacker becomes the new contract owner.
-- The attacker changes the withdrawal fee.
-
-**Attack 2: Invalid Ownership Transfer — Planned**
-
-- Transfer ownership to the zero address.
-- Demonstrate how this can prevent further administration.
-
-**Mitigation:**
-
-- Restrict sensitive functions using `onlyOwner`.
-- Validate ownership permissions.
-- Reject invalid owner addresses.
-
-### 3.3 tx.origin
-
-**Description:**
-
-Using `tx.origin` for authorization can allow malicious intermediary contracts to execute protected functions when the legitimate owner initiates a transaction.
-
-**Attack 1: Intermediary Contract Attack — Completed**
-
-- Deploy an intermediary attacker contract.
-- Simulate an interaction initiated by the owner.
-- Demonstrate that the vulnerable contract accepts the indirect call.
-
-**Attack 2: Fake Airdrop Scenario — Planned**
-
-- Simulate a malicious airdrop contract.
-- Trigger a protected operation through an indirect call.
-
-**Mitigation:**
-
-- Use `msg.sender` instead of `tx.origin` for authorization.
-- Verify the direct caller of sensitive functions.
-
-### 3.4 Signature Replay
-
-**Description:**
-
-A signature replay vulnerability occurs when a valid signature can be reused to execute an operation multiple times without a new authorization.
-
-**Attack 1: Duplicate ETH Claim — Completed**
-
-- Generate a valid signature for an ETH payment.
-- Use the signature to claim the payment.
-- Reuse the same signature to claim the payment again.
-
-**Attack 2: Repeated Claim After Refunding — Planned**
-
-- Reuse an old signature after additional ETH is deposited.
-- Demonstrate the impact of an authorization that remains reusable.
-
-**Mitigation:**
-
-- Use unique nonces for signed operations.
-- Track previously used nonces.
-- Include the contract address and chain ID in the signed message.
-- Consider signature expiration and EIP-712 for additional protection.
-
-### 3.5 Front-running / MEV
-
-**Description:**
-
-Front-running occurs when an attacker observes a pending transaction and attempts to execute a competing transaction first.
-
-**Attack 1: Copying a Pending Answer — Planned**
-
-- Observe a pending reward submission.
-- Copy the submitted answer.
-- Simulate the attacker receiving the reward first.
-
-**Attack 2: Transaction Ordering — Planned**
-
-- Simulate competing transactions.
-- Compare the results when transaction execution order changes.
-
-**Mitigation:**
-
-- Commit-reveal mechanisms.
-- Avoid revealing sensitive information before execution.
-- Reduce dependence on transaction ordering.
-
-### 3.6 Denial of Service (DoS)
-
-**Description:**
-
-Denial of Service occurs when a contract operation becomes unavailable because of failing external calls or excessive gas consumption.
-
-**Attack 1: Reverting Recipient — Planned**
-
-- Create a contract that rejects incoming ETH.
-- Demonstrate how a failed payment can block the distribution process.
-
-**Attack 2: Unbounded Loop — Planned**
-
-- Increase the number of recipients processed in one transaction.
-- Demonstrate how gas usage can prevent the transaction from completing.
-
-**Mitigation:**
-
-- Use pull payments instead of sending funds to all recipients in one transaction.
-- Avoid unbounded loops.
-- Handle external call failures appropriately.
-
----
-
-## 4. Project Technologies
+## 3. Technologies
 
 | Technology | Purpose |
 |---|---|
 | Solidity | Smart contract development |
-| Ethereum / EVM | Smart contract execution |
-| Foundry / Forge | Compilation and automated tests |
-| Anvil | Local Ethereum network for testing |
+| Foundry / Forge | Compilation, testing and fuzzing |
+| Anvil | Local Ethereum blockchain |
+| Cast | Interacting with deployed contracts |
 | Slither | Static security analysis |
-| Ubuntu WSL2 | Development environment |
-| Git & GitHub | Version control and collaboration |
-| GitHub Actions | Automated build, format, and test checks |
+| Git / GitHub | Version control and collaboration |
+| GitHub Actions | Automated build and testing |
+| Ubuntu / WSL2 | Development environment |
 
----
+## 4. Vulnerabilities Studied
 
-## 5. Project Structure
+The project covers the six vulnerabilities required in the project specifications.
+
+| Vulnerability | Vulnerable Contract | Secure Contract | Mitigation |
+|---|---|---|---|
+| Reentrancy | `VulnerableVault.sol` | `SecureVault.sol` | Checks-Effects-Interactions |
+| Access Control | `VulnerableAccessControl.sol` | `SecureAccessControl.sol` | `onlyOwner` and input validation |
+| tx.origin | `VulnerableTxOrigin.sol` | `SecureTxOrigin.sol` | Authorization using `msg.sender` |
+| Signature Replay | `VulnerableSignatureReplay.sol` | `SecureSignatureReplay.sol` | Nonce, expiration and domain separation |
+| Front-running / MEV | `VulnerableFrontRunning.sol` | `SecureFrontRunning.sol` | Commit-Reveal |
+| Denial of Service | `VulnerableDoS.sol` | `SecureDoS.sol` | Pull Payment |
+
+### Reentrancy
+
+The vulnerable vault transfers ETH before updating the user's balance, allowing a malicious contract to perform repeated withdrawals.
+
+The secure version updates the balance before the external call, following the Checks-Effects-Interactions pattern.
+
+### Access Control
+
+The vulnerable contract allows an unauthorized user to take ownership and modify critical parameters.
+
+The secure version restricts these operations to the owner and validates sensitive values.
+
+### tx.origin
+
+The vulnerable contract uses `tx.origin` to authorize sensitive operations. An attacker can exploit this behavior through an intermediary contract.
+
+The corrected contract verifies the direct caller using `msg.sender`.
+
+### Signature Replay
+
+The vulnerable contract allows a valid signature to be reused to claim ETH multiple times.
+
+The corrected contract includes a nonce, an expiration deadline, the contract address and the Chain ID in the signed message.
+
+### Front-running / MEV
+
+The vulnerable contract demonstrates how transaction ordering affects the winner of a reward.
+
+The secure implementation uses Commit-Reveal to hide the answer during the commitment phase and binds each commitment to the participant's address.
+
+### Denial of Service
+
+The vulnerable contract sends ETH to multiple recipients in a loop. A recipient that rejects the transfer can prevent the entire distribution.
+
+The secure version records pending withdrawals and allows each recipient to withdraw separately.
+
+## 5. Ethereum Fundamentals
+
+The project also demonstrates Ethereum concepts through the contracts and their tests, including:
+
+- Smart contract execution on the EVM
+- `msg.sender`, `tx.origin` and transaction authorization
+- `payable` functions and ETH transfers
+- Storage mappings and contract state
+- Gas consumption and external calls
+- Cryptographic hashing and ECDSA signatures
+- Transaction ordering and timestamps
+
+## 6. Project Structure
 
 ```text
 EtherShield/
-├── src/                 # Vulnerable and secure contracts
-├── test/                # Exploitation and security tests
-├── script/              # Foundry scripts
-├── docs/audit/          # Security analysis results
-├── lib/                 # Dependencies
-├── .github/workflows/   # GitHub Actions
+├── src/
+│   ├── Vulnerable*.sol
+│   └── Secure*.sol
+├── test/
+│   ├── Vulnerable*.t.sol
+│   ├── Secure*.t.sol
+│   ├── SecureVaultFuzz.t.sol
+│   └── SecureVaultInvariant.t.sol
+├── script/
+│   ├── DeployReentrancy.s.sol
+│   └── ExploitReentrancy.s.sol
+├── docs/
+│   ├── REPRODUCTION.md
+│   └── audit/
+├── lib/
+├── .github/workflows/
 ├── foundry.toml
 └── README.md
 ```
 
-The `src` folder contains the vulnerable and corrected contracts.
+## 7. Installation and Execution
 
-The `test` folder contains automated tests used to reproduce vulnerabilities and verify their fixes.
+### Requirements
 
----
+- Git
+- Foundry (`forge`, `anvil`, `cast`)
+- Slither for static analysis
 
-## 6. Current Progress
+### Clone the Repository
 
-| Vulnerability | Vulnerable Contract | Secure Contract | Tests | Slither |
-|---|---|---|---|---|
-| Reentrancy | Done | Done | Passed | Analyzed |
-| Access Control | Done | Done | Passed | Analyzed |
-| tx.origin | Done | Done | Passed | Analyzed |
-| Signature Replay | Done | Done | Passed | Analyzed |
-| Front-running / MEV | Pending | Pending | Pending | Pending |
-| Denial of Service | Pending | Pending | Pending | Pending |
-
-**Last verified test results:**
-
-- 19 tests passed
-- 0 tests failed
-- 9 test suites executed
-
-The completed implementations have also passed the GitHub Actions checks.
-
----
-
-## 7. Build, Tests & Security Analysis
+```bash
+git clone --recurse-submodules https://github.com/rzmayssa02-droid/EtherShield.git
+cd EtherShield
+```
 
 ### Compile the Contracts
 
@@ -262,16 +147,22 @@ The completed implementations have also passed the GitHub Actions checks.
 forge build
 ```
 
-### Run All Tests
+### Run the Security Tests
 
 ```bash
 forge test
 ```
 
-### Check Code Formatting
+### Check Formatting
 
 ```bash
 forge fmt --check
+```
+
+### Run the Vault Invariant Tests
+
+```bash
+forge test --match-contract SecureVaultInvariantTest -vv
 ```
 
 ### Run Slither
@@ -280,50 +171,90 @@ forge fmt --check
 slither . --filter-paths 'lib/|test/|script/'
 ```
 
-The exploitation tests demonstrate the vulnerable behavior, while the security tests verify that the implemented fixes prevent the demonstrated attacks.
+## 8. Test Results
 
-Slither is used to identify additional issues and review the contracts.
+The most recent local validation, after removing the unused Foundry examples, produced the following results:
 
----
+| Test Category | Result |
+|---|---|
+| Forge tests | 34 passed |
+| Failed tests | 0 |
+| Test suites | 14 |
+| SecureVault invariants | 3 passed |
+| Invariant calls | 128,000 |
+| Fuzz tests | Passed |
 
-## 8. GitHub Collaboration
+The invariant tests verify vault solvency, user balance consistency and protection against reentrancy.
 
-The project uses a shared GitHub repository.
+A temporary negative-control test was also performed against `VulnerableVault`. It confirmed that the invariant checks detect successful reentrancy and loss of solvency. This intentionally failing test was removed from the final test suite.
 
-Each student works on dedicated branches and commits their changes using their own Git identity.
+## 9. Local Anvil Demonstration
 
-Completed features are submitted through Pull Requests before being merged into `main`.
+The Reentrancy vulnerability was reproduced on Anvil using Chain ID `31337`.
 
-### Merged Pull Requests
+The demonstration deployed both `VulnerableVault` and `SecureVault`, executed the same attack scenario and verified the results using Cast.
 
-| PR | Feature | Contributor |
+| Result | VulnerableVault | SecureVault |
 |---|---|---|
-| #1 | Access Control | Ahmed |
-| #2 | tx.origin | Ahmed |
-| #3 | Signature Replay | Mayssa |
+| Vault balance after attack | 0 ETH | 5 ETH |
+| Attacker contract balance | 6 ETH | 1 ETH |
+| Successful reentries | 5 | 0 |
 
-The initial Reentrancy work was committed directly to `main`.
+The vulnerable contract was drained, while the secure contract preserved the victim's funds.
 
-GitHub Actions verifies the code formatting, compilation, and tests.
+The deployment and attack scripts are available in the `script/` directory.
 
----
+Detailed instructions are provided in [Reentrancy Reproduction Guide](docs/REPRODUCTION.md).
 
-## 9. Expected Deliverables
+The other five vulnerabilities have automated Forge exploitation and regression tests.
 
-The final project aims to include:
+## 10. Static Security Analysis
 
-1. Six vulnerable Solidity smart contracts.
-2. Two attack scenarios for each vulnerability.
-3. Six corrected smart contract implementations.
-4. Automated tests demonstrating attacks and fixes.
-5. Slither security analysis results.
-6. A final technical report.
-7. A demonstration of the vulnerabilities and mitigations.
+Slither is used to identify potential vulnerabilities and review the implemented corrections.
 
----
+Existing analysis outputs are stored in [`docs/audit/`](docs/audit/).
 
-## 10. Security Notice
+The audit work includes reviewing the source code, comparing vulnerable and corrected implementations, and validating findings using Forge tests.
 
-All attacks are tested in a local, authorized environment using simulated ETH.
+The final audit report and classification of Slither findings are still being completed.
 
-The vulnerable contracts are developed for educational and security research purposes and are not intended for production use.
+### Known Limitations
+
+- Commit-Reveal protects against the demonstrated answer-copying attack but does not eliminate all transaction-ordering risks.
+- `SecureDoS` prevents a reverting recipient from blocking another withdrawal, but its distribution setup still contains a loop whose gas cost grows with the number of recipients.
+- `SecureSignatureReplay` uses direct `ecrecover` rather than OpenZeppelin ECDSA.
+- Successful automated tests do not guarantee the absence of all vulnerabilities.
+
+## 11. Project Progress
+
+| Module | Status |
+|---|---|
+| M1 — Ethereum fundamentals | Concepts applied throughout the project; dedicated documentation to complete |
+| M2 — Vulnerable smart contracts | Completed |
+| M3 — Exploitation tests | Completed for all six vulnerabilities |
+| M4 — Slither audit | Partially completed |
+| M5 — Remediation and security testing | Six corrections implemented; fuzzing and invariants added for SecureVault |
+| M6 — Final report and demonstration | In progress |
+
+### Remaining Work
+
+- Complete the Slither findings classification.
+- Consolidate the security audit report with severity, impact, evidence, fixes and validation.
+- Review remaining security limitations and the use of OpenZeppelin protections.
+- Complete the reproduction documentation and prepare the final demonstration.
+
+## 12. Collaboration
+
+The project is developed by both team members using Git and GitHub.
+
+Contributions are organized through feature branches, commits and Pull Requests.
+
+GitHub Actions automatically checks code formatting, compilation and Forge tests.
+
+## 13. Security Notice
+
+EtherShield is intended exclusively for educational purposes.
+
+The vulnerable contracts must not be used in production. All security experiments are performed on a local blockchain using simulated ETH.
+
+No real cryptocurrency or private keys are required.
