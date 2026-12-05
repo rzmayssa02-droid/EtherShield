@@ -1,0 +1,19 @@
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: /home/mayssa/projects/EtherShield-Ahmed)
+'forge config --json' running
+'forge build --build-info --deny never src/VulnerableAccessControl.sol' running (wd: /home/mayssa/projects/EtherShield-Ahmed)
+INFO:Detectors:
+Detector: missing-zero-check
+VulnerableAccessControl.changeOwner(address).newOwner (src/VulnerableAccessControl.sol#11) lacks a zero-check on :
+		- owner = newOwner (src/VulnerableAccessControl.sol#12)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: solc-version
+Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.20 (src/VulnerableAccessControl.sol#1)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Slither:src/VulnerableAccessControl.sol analyzed (1 contracts with 102 detectors), 2 result(s) found
