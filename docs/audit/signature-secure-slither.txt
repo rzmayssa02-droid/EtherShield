@@ -3,11 +3,26 @@ Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest p
 'forge config --json' running
 'forge build --build-info --deny never src/SecureSignatureReplay.sol' running (wd: /home/mayssa/projects/EtherShield)
 INFO:Detectors:
+Detector: arbitrary-send-eth
+SecureSignatureReplay.claim(address,uint256,uint256,uint256,uint8,bytes32,bytes32) (src/SecureSignatureReplay.sol#14-33) sends eth to arbitrary user
+	Dangerous calls:
+	- (success,None) = address(recipient).call{value: amount}() (src/SecureSignatureReplay.sol#31)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: unused-return
+SecureSignatureReplay.claim(address,uint256,uint256,uint256,uint8,bytes32,bytes32) (src/SecureSignatureReplay.sol#14-33) ignores return value by (recovered,recoverError,None) = ECDSA.tryRecover(ethSignedMessage,v,r,s) (src/SecureSignatureReplay.sol#25)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unused-return
+INFO:Detectors:
 Detector: timestamp
-SecureSignatureReplay.claim(address,uint256,uint256,uint256,uint8,bytes32,bytes32) (src/SecureSignatureReplay.sol#12-30) uses timestamp for comparisons
+SecureSignatureReplay.claim(address,uint256,uint256,uint256,uint8,bytes32,bytes32) (src/SecureSignatureReplay.sol#14-33) uses timestamp for comparisons
 	Dangerous comparisons:
-	- require(bool,string)(block.timestamp <= deadline,Signature expired) (src/SecureSignatureReplay.sol#17)
+	- require(bool,string)(block.timestamp <= deadline,Signature expired) (src/SecureSignatureReplay.sol#19)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: assembly
+ECDSA.tryRecover(bytes32,bytes) (lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol#56-75) uses assembly
+	- INLINE ASM (lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol#66-70)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
 INFO:Detectors:
 Detector: solc-version
 Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
@@ -15,11 +30,12 @@ Version constraint ^0.8.20 contains known severe issues (https://solidity.readth
 	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
 	- MissingSideEffectsOnSelectorAccess.
 It is used by:
+	- ^0.8.20 (lib/openzeppelin-contracts/contracts/utils/cryptography/ECDSA.sol#4)
 	- ^0.8.20 (src/SecureSignatureReplay.sol#1)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
 INFO:Detectors:
 Detector: low-level-calls
-Low level call in SecureSignatureReplay.claim(address,uint256,uint256,uint256,uint8,bytes32,bytes32) (src/SecureSignatureReplay.sol#12-30):
-	- (success,None) = address(recipient).call{value: amount}() (src/SecureSignatureReplay.sol#28)
+Low level call in SecureSignatureReplay.claim(address,uint256,uint256,uint256,uint8,bytes32,bytes32) (src/SecureSignatureReplay.sol#14-33):
+	- (success,None) = address(recipient).call{value: amount}() (src/SecureSignatureReplay.sol#31)
 Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
-INFO:Slither:src/SecureSignatureReplay.sol analyzed (1 contracts with 102 detectors), 3 result(s) found
+INFO:Slither:src/SecureSignatureReplay.sol analyzed (2 contracts with 102 detectors), 6 result(s) found

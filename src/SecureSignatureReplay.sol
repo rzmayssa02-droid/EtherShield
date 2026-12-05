@@ -1,5 +1,7 @@
 pragma solidity ^0.8.20;
 
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+
 contract SecureSignatureReplay {
     address public immutable signer;
     mapping(uint256 => bool) public usedNonces;
@@ -20,8 +22,9 @@ contract SecureSignatureReplay {
 
         bytes32 ethSignedMessage = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", message));
 
-        address recovered = ecrecover(ethSignedMessage, v, r, s);
-        require(recovered == signer, "Invalid signature");
+        (address recovered, ECDSA.RecoverError recoverError,) = ECDSA.tryRecover(ethSignedMessage, v, r, s);
+
+        require(recoverError == ECDSA.RecoverError.NoError && recovered == signer, "Invalid signature");
 
         usedNonces[nonce] = true;
 
