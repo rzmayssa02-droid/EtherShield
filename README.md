@@ -113,7 +113,7 @@ The project demonstrates Ethereum concepts through the contracts and their tests
 - Cryptographic hashing and ECDSA signatures.
 - Nonces and signature expiration.
 - Transaction ordering and timestamps.
-
+ For more details, see [Ethereum Fundamentals](docs/ETHEREUM_FUNDAMENTALS.md).
 ## 6. Project Structure
 
 ```text
@@ -130,6 +130,7 @@ EtherShield/
 │   ├── DeployReentrancy.s.sol
 │   └── ExploitReentrancy.s.sol
 ├── docs/
+│   ├── ETHEREUM_FUNDAMENTALS.md
 │   ├── REPRODUCTION.md
 │   └── audit/
 │       ├── AUDIT_REPORT.md
@@ -365,12 +366,12 @@ The complete report is available in [AUDIT_REPORT.md](docs/audit/AUDIT_REPORT.md
 | [TRIAGE.md](docs/audit/TRIAGE.md) | Classification and analysis of Slither findings |
 | [AUDIT_REPORT.md](docs/audit/AUDIT_REPORT.md) | Final security audit report |
 | [Slither Reports](docs/audit/) | Static analysis outputs for vulnerable and corrected contracts |
-
+| [ETHEREUM_FUNDAMENTALS.md](docs/ETHEREUM_FUNDAMENTALS.md) | Ethereum fundamentals applied in the project |
 ## 12. Project Progress
 
 | Module | Status |
 |---|---|
-| M1 - Ethereum fundamentals | Concepts applied throughout the project; dedicated documentation pending |
+| M1 - Ethereum fundamentals | Completed |
 | M2 - Vulnerable smart contracts | Completed |
 | M3 - Exploitation tests | Completed for all six vulnerabilities |
 | M4 - Slither audit | Completed |
@@ -379,7 +380,7 @@ The complete report is available in [AUDIT_REPORT.md](docs/audit/AUDIT_REPORT.md
 
 ### Remaining Work
 
-- Consolidate Ethereum fundamentals documentation.
+
 - Prepare the final presentation.
 - Prepare the live demonstration on the local Ethereum network.
 
