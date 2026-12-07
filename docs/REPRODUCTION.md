@@ -27,6 +27,8 @@ Each vulnerability has an intentionally vulnerable Solidity contract, a correcte
 - Ubuntu or WSL2
 - Foundry: Forge, Anvil and Cast
 - Slither for static analysis
+- Python 3
+- Bash
 
 Check the tools:
 
@@ -484,28 +486,99 @@ Not every vulnerability is detected directly by Slither. The review of the sourc
 
 ## 12. Complete Project Validation
 
-Run the full test suite from the repository root:
+### 12.1 Global Anvil Deployment
+
+Start Anvil in the first terminal:
 
 ```bash
-forge fmt --check
-
-forge build
-
-forge test -vv
+anvil --host 127.0.0.1 --port 8545 --chain-id 31337
 ```
 
-The last verified project execution reported:
+Keep Anvil running.
 
-- 35 passing tests.
-- 0 failed tests.
-- 14 test suites.
-- Passing fuzz and invariant tests.
+In the second terminal, from the repository root:
 
-These results must be rechecked after future code changes.
+```bash
+forge script script/DeployEtherShield.s.sol:DeployEtherShield --rpc-url http://127.0.0.1:8545 --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 --unlocked --broadcast -vv
+```
+
+The script deploys six vulnerable contracts, six corrected contracts
+and one auxiliary contract for the Denial of Service scenario.
+
+### 12.2 Deployment Results
+
+| Metric | Result |
+|---|---:|
+| Chain ID | 31337 |
+| Vulnerable contracts | 6 |
+| Corrected contracts | 6 |
+| Auxiliary contracts | 1 |
+| Total deployed contracts | 13 |
+| Initial contract funding | 18 test ETH |
+| Verified contract bytecodes | 13/13 |
+
+Deployment addresses are retrieved from:
+
+`broadcast/DeployEtherShield.s.sol/31337/run-latest.json`
+
+### 12.3 Automated Deployment Validation
+
+```bash
+./script/validate-anvil.sh
+```
+
+This script verifies the local network, retrieves deployed addresses,
+checks contract bytecode, displays balances and runs the complete
+Forge test suite.
+
+### 12.4 Automated Laboratory Demonstration
+
+```bash
+./script/demo.sh
+```
+
+The demonstration presents the six vulnerability categories separately:
+
+- Reentrancy
+- Access Control
+- tx.origin
+- Signature Replay
+- Front-running / MEV
+- Denial of Service
+
+For each category, the vulnerable and corrected contract tests
+are executed separately using Forge.
+
+Fuzz and invariant tests are also executed.
+
+### 12.5 Validation Results
+
+| Metric | Observed Result |
+|---|---:|
+| Forge tests passed | 35 |
+| Failed tests | 0 |
+| Skipped tests | 0 |
+| Test suites | 14 |
+| Fuzz tests passed | 2 |
+| Invariant properties passed | 3 |
+| Invariant runs | 256 |
+| Invariant calls per property | 128,000 |
+| Invariant reverts | 0 |
+
+These results were observed during local validation and should
+be checked again after future code changes.
 
 ## 13. Reproduction Scope and Limitations
 
-The current implementation provides two complementary reproduction methods.
+The current implementation combines global deployment on Anvil,
+automated security testing in Forge and a dedicated transaction-based
+Reentrancy demonstration.
+
+The global deployment and automation scripts verify the presence
+of all 13 deployed contracts and display their balances.
+
+The Forge tests run in an isolated EVM environment and do not
+directly modify contracts deployed on the persistent Anvil network.
 
 **Anvil demonstration:** Reentrancy is deployed and exploited through transactions broadcast on the local Anvil network, with balances verified using Cast.
 
@@ -523,16 +596,21 @@ Other limitations include:
 
 ## 14. Final Demonstration
 
-For the project presentation, the laboratory can be demonstrated in the following order:
+The laboratory presentation follows these steps:
 
-1. Present the six vulnerable and corrected contract pairs.
-2. Start Anvil and deploy both Reentrancy vaults.
-3. Execute the Reentrancy exploit and show the resulting balances.
-4. Compare the vulnerable and corrected implementations.
-5. Execute the Forge reproduction tests for the other five vulnerability categories.
-6. Present the Slither findings and their classification in `TRIAGE.md`.
-7. Run the full Forge test suite and explain the remaining limitations.
+1. Present the project architecture and the six contract pairs.
+2. Start the local Anvil blockchain.
+3. Deploy all 13 contracts using DeployEtherShield.s.sol.
+4. Verify deployed contracts and balances using validate-anvil.sh.
+5. Run demo.sh to present the six security scenarios.
+6. Present the dedicated Reentrancy demonstration described in Section 4.
+7. Explain the vulnerabilities and their corrections.
+8. Present the Slither findings and their classification.
+9. Explain the remaining security limitations.
 
 All operations must remain within the local laboratory environment.
 
-This guide provides the reproduction procedures used to support the EtherShield security audit and final presentation.
+Only local Anvil test accounts and fictional ETH are used.
+
+This guide supports the EtherShield security audit and final
+technical presentation.

@@ -1,3 +1,4 @@
+
 # EtherShield
 
 **Ethereum Smart Contract Security & Exploitation Lab**
@@ -8,7 +9,9 @@ Blockchain & Cybersecurity Project
 
 EtherShield is an educational cybersecurity project focused on identifying, exploiting and fixing vulnerabilities in Ethereum smart contracts.
 
-The project uses Solidity, Foundry and Slither to study six common smart contract vulnerabilities. For each vulnerability, we developed an intentionally vulnerable contract, reproduced the attack using Forge tests and implemented a corrected version.
+The project uses Solidity, Foundry, Anvil and Slither to study six common smart contract vulnerabilities. For each vulnerability, we developed an intentionally vulnerable contract, reproduced the attack using Forge tests and implemented a corrected version.
+
+The project also includes local smart contract deployment, automated security testing, static analysis, fuzz testing, invariant testing and a laboratory demonstration.
 
 All experiments are performed in local Ethereum environments using test accounts and simulated ETH.
 
@@ -38,6 +41,8 @@ All experiments are performed in local Ethereum environments using test accounts
 | Cast | Interacting with deployed contracts |
 | Slither | Static security analysis |
 | OpenZeppelin Contracts | Secure ECDSA signature verification |
+| Python 3 | Deployment data processing and verification |
+| Bash | Laboratory automation |
 | Git / GitHub | Version control and collaboration |
 | GitHub Actions | Automated build and testing |
 | Ubuntu / WSL2 | Development environment |
@@ -68,6 +73,8 @@ The attack and its correction were validated using Forge tests and a local Anvil
 The vulnerable contract allows an unauthorized user to take ownership and modify critical parameters.
 
 The secure version restricts these operations to the owner using the `onlyOwner` modifier and validates sensitive values, including the new owner's address.
+
+The access control protection was also checked directly on Anvil, where an unauthorized ownership change was rejected with the message `Not owner`.
 
 ### tx.origin
 
@@ -113,7 +120,11 @@ The project demonstrates Ethereum concepts through the contracts and their tests
 - Cryptographic hashing and ECDSA signatures.
 - Nonces and signature expiration.
 - Transaction ordering and timestamps.
- For more details, see [Ethereum Fundamentals](docs/ETHEREUM_FUNDAMENTALS.md).
+- Local blockchain deployment.
+- Contract addresses, bytecode and balances.
+
+For more details, see [Ethereum Fundamentals](docs/ETHEREUM_FUNDAMENTALS.md).
+
 ## 6. Project Structure
 
 ```text
@@ -128,7 +139,10 @@ EtherShield/
 │   └── SecureVaultInvariant.t.sol
 ├── script/
 │   ├── DeployReentrancy.s.sol
-│   └── ExploitReentrancy.s.sol
+│   ├── ExploitReentrancy.s.sol
+│   ├── DeployEtherShield.s.sol
+│   ├── validate-anvil.sh
+│   └── demo.sh
 ├── docs/
 │   ├── ETHEREUM_FUNDAMENTALS.md
 │   ├── REPRODUCTION.md
@@ -147,12 +161,17 @@ EtherShield/
 └── README.md
 ```
 
+The `broadcast/` directory is generated locally by Foundry after smart contract deployment. It contains deployment addresses and transaction information used by the validation scripts.
+
 ## 7. Installation and Execution
 
 ### Requirements
 
 - Git
+- Ubuntu / WSL2
 - Foundry (`forge`, `anvil`, `cast`)
+- Python 3
+- Bash
 - Slither for static analysis
 
 ### Clone the Repository
@@ -160,6 +179,12 @@ EtherShield/
 ```bash
 git clone --recurse-submodules https://github.com/rzmayssa02-droid/EtherShield.git
 cd EtherShield
+```
+
+If the dependencies are missing:
+
+```bash
+git submodule update --init --recursive
 ```
 
 ### Compile the Contracts
@@ -206,7 +231,7 @@ slither . --filter-paths 'lib/|test/|script/'
 
 ## 8. Test Results
 
-The latest local validation produced the following results:
+The latest observed local validation produced the following results:
 
 | Test Category | Result |
 |---|---|
@@ -217,25 +242,13 @@ The latest local validation produced the following results:
 | SecureVault fuzz tests | 2 passed |
 | SecureVault invariant properties | 3 passed |
 | Invariant runs | 256 |
-| Invariant calls | 128,000 |
+| Invariant calls per property | 128,000 |
 | Invariant reverts | 0 |
 | SecureSignatureReplay tests | 7 passed |
 
-### Test Distribution
-
-| Vulnerability | Exploitation Tests | Secure Contract Tests |
-|---|---:|---:|
-| Reentrancy | 1 | 2 |
-| Access Control | 1 | 4 |
-| tx.origin | 1 | 3 |
-| Signature Replay | 1 | 7 |
-| Front-running / MEV | 2 | 6 |
-| Denial of Service | 1 | 2 |
-| SecureVault fuzzing | - | 2 |
-| SecureVault invariant suite | - | 2 |
-| **Total** | **7** | **28** |
-
 The exploitation tests reproduce the expected vulnerable behavior, while the secure contract tests verify that the corresponding attack scenarios are blocked.
+
+The test results can be reproduced using the Forge commands or the automated laboratory demonstration.
 
 ### Fuzz Testing
 
@@ -262,24 +275,155 @@ A temporary negative-control test was performed against `VulnerableVault`. It co
 
 ## 9. Local Anvil Demonstration
 
-The Reentrancy vulnerability was reproduced on Anvil using Chain ID `31337`.
+Anvil provides a local Ethereum blockchain for deploying smart contracts and interacting with them using test accounts and fictional ETH.
+
+### 9.1 Start the Local Blockchain
+
+Open a terminal and start Anvil:
+
+```bash
+anvil --host 127.0.0.1 --port 8545 --chain-id 31337
+```
+
+Keep this terminal running during the laboratory demonstration.
+
+Anvil provides local test accounts, balances and transaction execution.
+
+### 9.2 Global Smart Contract Deployment
+
+The `DeployEtherShield.s.sol` script deploys all six vulnerable contracts, their six corrected versions and one auxiliary contract used in the Denial of Service scenario.
+
+In a second terminal, from the project directory:
+
+```bash
+forge script script/DeployEtherShield.s.sol:DeployEtherShield \
+  --rpc-url http://127.0.0.1:8545 \
+  --sender 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 \
+  --unlocked \
+  --broadcast \
+  -vv
+```
+
+The deployment script uses local Anvil accounts and fictional ETH.
+
+### 9.3 Deployment Results
+
+The global deployment was successfully executed and verified on the local Anvil network.
+
+| Deployment Metric | Result |
+|---|---:|
+| Network | Local Anvil |
+| Chain ID | 31337 |
+| Vulnerable contracts | 6 |
+| Corrected contracts | 6 |
+| Auxiliary contracts | 1 |
+| Total deployed contracts | 13 |
+| Initial contract funding | 18 test ETH |
+| Verified contract bytecodes | 13/13 |
+
+### Initial Contract Balances
+
+| Smart Contract | Initial Balance |
+|---|---:|
+| VulnerableVault | 0 ETH |
+| SecureVault | 0 ETH |
+| VulnerableAccessControl | 0 ETH |
+| SecureAccessControl | 0 ETH |
+| VulnerableTxOrigin | 0 ETH |
+| SecureTxOrigin | 0 ETH |
+| VulnerableSignatureReplay | 5 ETH |
+| SecureSignatureReplay | 5 ETH |
+| VulnerableFrontRunning | 1 ETH |
+| SecureFrontRunning | 1 ETH |
+| VulnerableDoS | 3 ETH |
+| SecureDoS | 3 ETH |
+| RejectEtherAnvil | 0 ETH |
+| **Total** | **18 ETH** |
+
+The deployed contract addresses are retrieved automatically from the Foundry broadcast file:
+
+```text
+broadcast/DeployEtherShield.s.sol/31337/run-latest.json
+```
+
+### 9.4 Automated Anvil Validation
+
+The `validate-anvil.sh` script automates the verification of the laboratory environment.
+
+It performs the following operations:
+
+- Checks connectivity to the local Anvil network.
+- Verifies Chain ID 31337.
+- Retrieves deployed contract addresses automatically.
+- Checks the presence of all 13 contract bytecodes.
+- Displays the contract balances.
+- Executes the complete Forge security test suite.
+
+After starting Anvil and deploying the contracts, run:
+
+```bash
+./script/validate-anvil.sh
+```
+
+### 9.5 Automated Laboratory Demonstration
+
+The `demo.sh` script provides an organized demonstration of the laboratory.
+
+It first verifies the contracts deployed on Anvil and displays their balances.
+
+It then executes the vulnerable and corrected contract tests separately for each vulnerability:
+
+1. Reentrancy
+2. Access Control
+3. tx.origin
+4. Signature Replay
+5. Front-running / MEV
+6. Denial of Service
+
+The script also executes the fuzz and invariant tests and displays a final validation summary.
+
+To run the demonstration:
+
+```bash
+./script/demo.sh
+```
+
+The script requires Anvil to be running and the global deployment to have been completed.
+
+The automated demonstration combines smart contract deployment verification on Anvil with security testing in Forge.
+
+Forge tests execute in an isolated local EVM environment and do not directly modify the contracts already deployed on Anvil.
+
+### 9.6 Reentrancy Demonstration on Anvil
+
+The Reentrancy vulnerability was also reproduced through transactions on the local Anvil blockchain using Chain ID 31337.
 
 The demonstration deployed both `VulnerableVault` and `SecureVault`, executed the same attack scenario and verified the results using Cast.
 
 | Result | VulnerableVault | SecureVault |
-|---|---|---|
+|---|---:|---:|
 | Vault balance after attack | 0 ETH | 5 ETH |
 | Attacker contract balance | 6 ETH | 1 ETH |
 | Successful reentries | 5 | 0 |
 
 The vulnerable contract was drained, while the secure contract preserved the victim's funds.
 
-The deployment and attack scripts are available in the `script/` directory:
+The dedicated deployment and demonstration scripts are available in the `script/` directory:
 
 - `DeployReentrancy.s.sol`
 - `ExploitReentrancy.s.sol`
 
-The other five vulnerabilities are demonstrated through automated Forge exploitation and regression tests.
+The other five vulnerabilities are reproduced through automated Forge exploitation and regression tests.
+
+### 9.7 Available Scripts
+
+| Script | Purpose |
+|---|---|
+| `DeployEtherShield.s.sol` | Global deployment of vulnerable and corrected contracts |
+| `validate-anvil.sh` | Automated deployment and test validation |
+| `demo.sh` | Organized laboratory demonstration |
+| `DeployReentrancy.s.sol` | Dedicated Reentrancy deployment |
+| `ExploitReentrancy.s.sol` | Transaction-based Reentrancy demonstration on Anvil |
 
 Detailed reproduction instructions for all six vulnerabilities are available in the [Vulnerability Reproduction Guide](docs/REPRODUCTION.md).
 
@@ -335,6 +479,7 @@ The original Slither outputs are stored in the [`docs/audit/`](docs/audit/) dire
 - Administrative security depends on protecting the owner's account.
 - Slither does not automatically detect all business logic vulnerabilities.
 - Successful automated tests do not guarantee the absence of all vulnerabilities.
+- The automated laboratory demonstration verifies the deployed contracts on Anvil and executes the security scenarios in Forge. Reentrancy additionally has a dedicated transaction-based demonstration on Anvil.
 
 ## 11. Security Audit Report
 
@@ -367,6 +512,7 @@ The complete report is available in [AUDIT_REPORT.md](docs/audit/AUDIT_REPORT.md
 | [AUDIT_REPORT.md](docs/audit/AUDIT_REPORT.md) | Final security audit report |
 | [Slither Reports](docs/audit/) | Static analysis outputs for vulnerable and corrected contracts |
 | [ETHEREUM_FUNDAMENTALS.md](docs/ETHEREUM_FUNDAMENTALS.md) | Ethereum fundamentals applied in the project |
+
 ## 12. Project Progress
 
 | Module | Status |
@@ -376,13 +522,21 @@ The complete report is available in [AUDIT_REPORT.md](docs/audit/AUDIT_REPORT.md
 | M3 - Exploitation tests | Completed for all six vulnerabilities |
 | M4 - Slither audit | Completed |
 | M5 - Remediation and security testing | Completed |
-| M6 - Final report and demonstration | Audit report completed; final presentation pending |
+| M6 - Final report and demonstration | Audit report and demonstration scripts completed; final presentation pending |
+
+### Additional Work Completed
+
+- Global deployment of the 12 vulnerable and corrected smart contracts.
+- Deployment of an auxiliary contract for the Denial of Service scenario.
+- Verification of the deployed contract bytecodes and balances.
+- Automatic retrieval of contract addresses.
+- Automated Anvil deployment validation.
+- Automated presentation of the six vulnerability scenarios.
+- Integration of fuzz testing and invariant testing into the laboratory demonstration.
 
 ### Remaining Work
 
-
-- Prepare the final presentation.
-- Prepare the live demonstration on the local Ethereum network.
+- Final presentation and live demonstration.
 
 ## 13. Collaboration
 
@@ -396,7 +550,7 @@ GitHub Actions automatically checks:
 - Smart contract compilation.
 - Automated Forge tests.
 
-The GitHub repository contains the source code, test files, audit documentation and reproduction instructions.
+The GitHub repository contains the source code, test files, deployment scripts, automation scripts, audit documentation and reproduction instructions.
 
 ## 14. Security Notice
 
